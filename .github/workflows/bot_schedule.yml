@@ -1,0 +1,42 @@
+name: Jalankan Bot Email
+
+on:
+  schedule:
+    # Format Cron: Menit | Jam (UTC) | HariBulan | Bulan | HariMinggu
+    # Penjelasan:
+    # 0 0 = Jam 00:00 UTC (Sama dengan jam 07:00 WIB)
+    # * * = Setiap tanggal, Setiap bulan
+    # 1   = Hari SENIN (0=Minggu, 1=Senin, ... 6=Sabtu)
+    - cron: '0 0 * * 1'
+  
+  # Tombol manual (tetap ada biar bisa ditest kapanpun)
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Library
+        run: |
+          pip install -r requirements.txt
+
+      - name: Jalankan Script
+        env:
+          # Pastikan Secrets ini sudah ada di Settings > Secrets and variables > Actions
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          # Opsional: Jika kamu ingin memastikan providernya Groq
+          AI_PROVIDER: 'groq' 
+        run: python main.py
